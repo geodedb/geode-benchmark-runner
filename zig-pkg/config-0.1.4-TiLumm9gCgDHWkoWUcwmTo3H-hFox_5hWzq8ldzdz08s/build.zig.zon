@@ -1,0 +1,30 @@
+.{
+    .name = .config,
+    .version = "0.1.4",
+    .fingerprint = 0xd48a2f7c9aee224e,
+    .minimum_zig_version = "0.15.1",
+    .dependencies = .{
+        .yaml = .{
+            .url = "git+https://gitlab.com/devnw/zig/yaml.git#v0.1.4",
+            .hash = "yaml-0.1.4-lcW-hFqjBACUKCRX6GmWoUcJmMJ-wIKIbbfJwTNBdFC3",
+        },
+        .toml = .{
+            .url = "git+https://gitlab.com/devnw/zig/toml.git#v0.1.4",
+            .hash = "toml-0.1.4-MHnSh2GWBQCW9SORG0z01zGj-bBlxbb82Itm5eIHNPX5",
+        },
+        .json = .{
+            .url = "git+https://gitlab.com/devnw/zig/json.git#v0.1.4",
+            .hash = "json-0.1.4-tOue4X2pCwC2H64hrrIwVKj76kiuJFGAzVqsWjROghkg",
+        },
+        .thread_pool = .{
+            .url = "git+https://gitlab.com/devnw/zig/thread-pool.git#v0.2.4",
+            .hash = "thread_pool-0.2.4-11B1BsqSdgD2ZmPGiEwbjSR30K8xwBlWsiLt2NKWqpUl",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "LICENSE",
+    },
+}

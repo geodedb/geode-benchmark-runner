@@ -1,0 +1,142 @@
+.{
+    .name = .geode_client_zig,
+    .version = "0.2.8",
+    .fingerprint = 0x13ee9771571b2bf3,
+    .minimum_zig_version = "0.16.0",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "geode_client_v2.zig",
+        "src",
+        "tests",
+        "benchmarks",
+        "fuzz",
+        "LICENSE",
+    },
+    .dependencies = .{
+        // =======================================================================
+        // Core Transport & Encoding
+        // =======================================================================
+
+        // QUIC v1/v2 protocol implementation (RFC 9000) - primary transport
+        // Updated 2026-04-28 (otel rollout): bumps the whole devnw/zig stack
+        // to its OTel-aware tags. Each upstream now exposes a lazy `otel`
+        // dep gated behind `-Dwith_otel=true`; default builds never resolve
+        // it. Transitive deps converge on thread_pool 0.2.1 (1674ebb), so
+        // the pin below has to match.
+        .quic = .{
+            // 2026-05-01: bumped to 49f59f7 with the server-side
+            // NoHandshakeKeys defer+retry fix (Phase 4.5 drain in
+            // Endpoint.pollWithStats reissues sendHandshakePackets
+            // every tick until pollCrypto installs hs_tx_keys).
+            // Includes the prior macOS std.posix -> std.c.* fix.
+            // Must match geode's pin so the build graph has a single
+            // quic module instance (no "file exists in modules
+            // 'quic' and 'quic0'" diamond).
+            .url = "git+https://gitlab.com/devnw/zig/quic.git?ref=v0.1.19#5bac8937f79b95c28e631e50a1d56320bc86b106",
+            .hash = "quic-0.1.18-gBIqUR3vOgDMlCiSPykDj_IZ-c88OLqAdWSdWYxyQkje",
+        },
+        // TLS 1.3 library for QUIC (must match the version quic v0.1.14 uses)
+        .tls = .{
+            .url = "git+https://gitlab.com/devnw/zig/tls.git#v0.1.7",
+            .hash = "tls-0.1.7-mtEaLNRoEwAm6kC9N1iQRAHBDXuOmxKVvMf--UM6ZgX9",
+        },
+        // =======================================================================
+        // Foundation Libraries
+        // =======================================================================
+
+        // DNS resolution - RFC 1035 compliant with caching and DoT/DoH/DoQ
+        .dns = .{
+            .url = "git+https://gitlab.com/devnw/zig/dns.git#v0.1.7",
+            .hash = "dns-0.1.7-x4U-zRA-EQCckdQPIq-xMMd_WM1qCKlMzSswJHVxtsKo",
+        },
+        // JSON parser/encoder - RFC 8259 compliant
+        .json = .{
+            .url = "git+https://gitlab.com/devnw/zig/json.git#v0.1.4",
+            .hash = "json-0.1.4-tOue4X2pCwC2H64hrrIwVKj76kiuJFGAzVqsWjROghkg",
+        },
+        // Configuration management - XDG compliant, multi-format
+        .config = .{
+            .url = "git+https://gitlab.com/devnw/zig/config.git#v0.1.4",
+            .hash = "config-0.1.4-TiLumm9gCgDHWkoWUcwmTo3H-hFox_5hWzq8ldzdz08s",
+        },
+        // Structured logging - slog-style with multiple handlers
+        .slog = .{
+            .url = "git+https://gitlab.com/devnw/zig/slog.git#v0.1.6",
+            .hash = "slog-0.1.6-SamED3a0BgDKjw46AFx8V4q34Ry6o2fYIxWI1ai9haLW",
+        },
+        // URI/URL parsing - RFC 3986 compliant
+        .uri = .{
+            .url = "git+https://gitlab.com/devnw/zig/uri.git#v0.1.4",
+            .hash = "uri-0.1.4-zVvOsWlkAgAnxx7ku_NkO6tfHALlgnCHrm_6ApgD3aaI",
+        },
+        // Unicode string library with SIMD acceleration
+        .strings = .{
+            .url = "git+https://gitlab.com/devnw/zig/strings.git#v0.1.3",
+            .hash = "strings-0.1.3-adMOtUlxJgAeaRtygHxQ_ZTu34STheixj9mTizkdL3oa",
+        },
+
+        // =======================================================================
+        // New Client Libraries (aligned with Geode server)
+        // =======================================================================
+
+        // UUID - RFC 9562 compliant (V1-V8), k-sortable V7
+        .uuid = .{
+            .url = "git+https://gitlab.com/devnw/zig/uuid.git#v0.1.1",
+            .hash = "uuid-0.1.1-tL1iro40GADsAGw7rA_zFpsuD1DP0nq4DZp27f_v5f1e",
+        },
+        // Auth - HMAC chain, API keys, TOTP/MFA primitives
+        .auth = .{
+            .url = "git+https://gitlab.com/devnw/zig/auth.git#v0.1.4",
+            .hash = "auth-0.1.4-W76ZZ4t3AQBFB72N_IY399g8f4j0Xh6WtjuMoA0Ny8un",
+        },
+        // Advanced Types - Network, vector, geographic, URL, range value types
+        .advanced_types = .{
+            .url = "git+https://gitlab.com/devnw/zig/advanced-types.git#v0.1.2",
+            .hash = "advanced_types-0.1.2-pbHnCsviAgC6i8N46mzaVxt97Y5B8yIazG9UaPotlTnQ",
+        },
+        // GQL - ISO/IEC 39075:2024 Graph Query Language front-end (lexer, parser, AST)
+        .gql = .{
+            .url = "git+https://gitlab.com/devnw/zig/gql.git#v0.1.3",
+            .hash = "gql-0.1.3-T1ANDfP4CAC2rN1cGiC01FzmcVVh4BsA7vVTHWGQUuj4",
+        },
+        // Metrics - Counters, gauges, histograms, Prometheus export
+        .metrics = .{
+            .url = "git+https://gitlab.com/devnw/zig/metrics.git#v0.1.3",
+            .hash = "metrics-0.1.3-uPGXFnPMAQCjOQE8dvRPmHuJS0ELTd2q0B9NeRYiUcFC",
+        },
+        // Thread Pool - direct (replaces the concurrency wrapper).
+        // PINNED to the commit that transitive deps (quic, dns, gql,
+        // etc.) also resolve to so the module graph has ONE thread_pool.
+        // Otherwise zig errors with "file exists in modules
+        // build_options and build_options0".
+        .thread_pool = .{
+            .url = "git+https://gitlab.com/devnw/zig/thread-pool.git#v0.2.4",
+            .hash = "thread_pool-0.2.4-11B1BsqSdgD2ZmPGiEwbjSR30K8xwBlWsiLt2NKWqpUl",
+        },
+
+        // =======================================================================
+        // OpenTelemetry (lazy)
+        // =======================================================================
+        //
+        // OTel client library. Lazy: only resolved when
+        // `-Dwith_otel=true` is passed to `zig build`. Default builds
+        // never fetch this package, and the produced artifacts contain
+        // zero otel symbols (the seam in `src/observability.zig`
+        // collapses to comptime-known no-ops via `build_options.with_otel`).
+        //
+        // PIN MUST MATCH the otel commit referenced by every transitive
+        // dep (quic, dns, gql, slog, metrics, thread_pool). Otherwise
+        // a `-Dwith_otel=true` build resolves two distinct otel module
+        // identities and Zig fails with
+        // "file exists in modules otel and otel0".
+        //
+        // To bump: change the SHA + hash here AND in every upstream's
+        // build.zig.zon, then `zig fetch --save=otel <url>#<sha>`.
+        .otel = .{
+            .url = "git+https://gitlab.com/devnw/zig/otel.git#v0.1.5",
+            .hash = "otel-0.1.5-B0v3lrgLNACao6o8I6edI_sVKYHDsS69B6e9WJailgkS",
+            .lazy = true,
+        },
+    },
+}

@@ -1,0 +1,20 @@
+.{
+    .name = .grpc_zig,
+    .version = "0.1.5",
+    .fingerprint = 0xbcaa61f2a4ef59ec,
+    .dependencies = .{
+        .zlib = .{
+            .url = "https://github.com/madler/zlib/archive/refs/tags/v1.3.1.tar.gz",
+            .hash = "N-V-__8AAB0eQwD-0MdOEBmz7intriBReIsIDNlukNVoNu6o",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "examples",
+        "integration_test",
+        "README.md",
+        "LICENSE",
+    },
+}

@@ -1,0 +1,22 @@
+.{
+    .name = .json,
+    .version = "0.1.4",
+    .minimum_zig_version = "0.15.2",
+    .fingerprint = 0x6b072545e19eebb4,
+    .dependencies = .{
+        .uri = .{
+            .url = "git+https://gitlab.com/devnw/zig/uri.git#v0.1.4",
+            .hash = "uri-0.1.4-zVvOsWlkAgAnxx7ku_NkO6tfHALlgnCHrm_6ApgD3aaI",
+        },
+        .thread_pool = .{
+            .url = "git+https://gitlab.com/devnw/zig/thread-pool.git#v0.2.4",
+            .hash = "thread_pool-0.2.4-11B1BsqSdgD2ZmPGiEwbjSR30K8xwBlWsiLt2NKWqpUl",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "LICENSE",
+    },
+}

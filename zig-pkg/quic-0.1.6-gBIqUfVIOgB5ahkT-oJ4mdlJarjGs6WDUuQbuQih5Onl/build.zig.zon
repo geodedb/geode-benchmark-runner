@@ -1,0 +1,22 @@
+.{
+    .name = .quic,
+    .version = "0.1.6",
+    .fingerprint = 0xc0795252512a1280,
+    .minimum_zig_version = "0.15.1",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "lib.zig",
+        "cmd",
+        "tools",
+        "tests",
+    },
+    .dependencies = .{
+        // TLS 1.3 implementation (used for QUIC-TLS integration)
+        .tls = .{
+            .url = "git+https://gitlab.com/devnw/zig/tls.git#8c511791b85349fc6b4c07ba6309e754c720c68e",
+            .hash = "tls-0.1.0-mtEaLEtsEQAcNcPqUq9or5b7zwp9seF_JIhc74uLLvBz",
+        },
+    },
+}

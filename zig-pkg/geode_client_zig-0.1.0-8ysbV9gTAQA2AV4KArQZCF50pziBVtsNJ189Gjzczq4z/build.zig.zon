@@ -1,0 +1,71 @@
+.{
+    .name = .geode_client_zig,
+    .version = "0.1.0",
+    .fingerprint = 0x13ee9771571b2bf3,
+    .minimum_zig_version = "0.15.1",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "geode_client_v2.zig",
+        "test_connection.zig",
+        "test_connection_v2.zig",
+        "LICENSE",
+    },
+    .dependencies = .{
+        // QUIC transport protocol (RFC 9000) - handles secure UDP connections
+        .quic = .{
+            .url = "git+https://gitlab.com/devnw/zig/quic.git#da487422a46345f27a2782d0dae9500c72338225",
+            .hash = "quic-0.1.6-gBIqUTEaOwBiGabrTr0Z2S23pGnY8oDspoOFUQri1ZZC",
+        },
+        // TLS 1.3 cryptographic implementation (transitive dependency of quic)
+        .tls = .{
+            .url = "git+https://gitlab.com/devnw/zig/tls.git#8c511791b85349fc6b4c07ba6309e754c720c68e",
+            .hash = "tls-0.1.0-mtEaLEtsEQAcNcPqUq9or5b7zwp9seF_JIhc74uLLvBz",
+        },
+        // DNS resolution library
+        .dns = .{
+            .url = "git+https://gitlab.com/devnw/zig/dns.git#d7b914b83af2f431d9e5e9ff3d0acc3c1b19fc8a",
+            .hash = "dns-0.1.0-x4U-zYgMCwDlLjH2DUzIcVIqEfCj5x_2yGKIWFaiFJLA",
+        },
+        // JSON parsing and serialization
+        .json = .{
+            .url = "git+https://gitlab.com/devnw/zig/json.git#2048a73e275b6242b6799469b4553a798fdcad20",
+            .hash = "json-0.1.0-tOue4WZ_CwDmY9dvdVfuFN_LcZZs6XcHmnQqkvsqdNCM",
+        },
+        // Multi-format configuration (YAML, TOML, JSON)
+        .config = .{
+            .url = "git+https://gitlab.com/devnw/zig/config.git#5ffb0e4bd95d8106fad6f66374145c796206d17b",
+            .hash = "config-0.1.0-TiLumiKJBQDP5bfj9FFnfZB8unOVJZGv6eMQVN5_eUNH",
+        },
+        // Structured logging with JSON output
+        .slog = .{
+            .url = "git+https://gitlab.com/devnw/zig/slog.git#v0.1.1",
+            .hash = "slog-0.1.0-SamED67fAwDghixIpZN48hgYrnT4CS8zcn4VcEN5jm67",
+        },
+        // URI parsing (RFC 3986/3987)
+        .uri = .{
+            .url = "git+https://gitlab.com/devnw/zig/uri.git#ecbe05857577799a283464b52724de979f6b7b30",
+            .hash = "uri-0.1.0-zVvOsXZLAQAfg1wUuvR2yQC3FLtQPAV85R2aS6EFiaZn",
+        },
+        // String manipulation utilities
+        .strings = .{
+            .url = "git+https://gitlab.com/devnw/zig/strings.git#635377eb637a84f5a956acec6c63d277c7a5d133",
+            .hash = "strings-0.1.0-adMOtbd1HABrved9iMt4lKxtonWX5dKNIWrdaWc2B5mo",
+        },
+        // Protocol Buffers - same as geode server
+        .protobuf = .{
+            .url = "git+https://gitlab.com/devnw/zig/protobuf.git#53ece58213b7c212d63ba95cf923ddaf1eb3cf4c",
+            .hash = "protobuf-3.0.0-0e82alVdKQAeG_KZQVDXKUNSeMH2vbT1c-ceP6Iz5g10",
+        },
+        // gRPC for Zig - same as geode server
+        .grpc_zig = .{
+            .url = "git+https://gitlab.com/devnw/zig/grpc-zig.git#366a4964ca713c61d7ba774eba29178f4be60ae1",
+            .hash = "grpc_zig-0.1.0-7FnvpF9cAQBqP23FSBWvs6Ts4iQRwzbWAxGkY6NmUr_i",
+        },
+        // Spice - Fork/join parallelism for recursive divide-and-conquer algorithms
+        .spice = .{
+            .url = "git+https://gitlab.com/devnw/zig/spice.git#4b1d366eacd0ff53a6859f6dabc9558b5aabedbf",
+            .hash = "spice-0.0.0-HnDb57y0AABlp7AaQKAkMShWpww-Tl_8QM7T-1Lx3auu",
+        },
+    },
+}
