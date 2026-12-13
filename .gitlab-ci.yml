@@ -23,18 +23,6 @@
 #
 # =============================================================================
 
-workflow:
-  # An open MR owns push validation; keep schedules, API, trigger,
-  # parent pipelines, tags and manual runs admitted as before.
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
-      when: never
-    - when: always
-  # SRE-172: a newer commit on the same ref cancels the superseded pipeline's
-  # interruptible (validation) jobs. Release/deploy jobs stay non-interruptible.
-  auto_cancel:
-    on_job_failure: all
-    on_new_commit: interruptible
 
 variables:
   ZIG_VERSION: "0.16.0"
@@ -59,7 +47,13 @@ stages:
 # =============================================================================
 
 include:
-  - component: gitlab.com/devnw/ci-catalog/zig-format@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/mr-policy@v1.64.2
+    inputs:
+      image: registry.devnw.com/platform/ci-catalog/signing@sha256:405efbbaeddf74d176b399ac470d574eb92e548b2d5481f0897c50c559df798c
+  - project: platform/ci-catalog
+    file: /workflow.yml
+    ref: v1.64.2
+  - component: gitlab.devnw.com/platform/ci-catalog/zig-format@v1.58.0
     inputs:
       zig_version: "0.16.0"
       paths: "src/*.zig"
@@ -67,17 +61,17 @@ include:
       allow_failure: true
 
   # Security scanning
-  - component: gitlab.com/devnw/ci-catalog/security-gitleaks@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/security-gitleaks@v1.58.0
 
   # SBOM generation and scanning
-  - component: gitlab.com/devnw/ci-catalog/sbom-generate@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/sbom-generate@v1.58.0
 
-  - component: gitlab.com/devnw/ci-catalog/sbom-scan@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/sbom-scan@v1.58.0
     inputs:
       allow_failure: true
 
   # Release creation
-  - component: gitlab.com/devnw/ci-catalog/release-semantic@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/release-semantic@v1.58.0
     inputs:
       release_auth: job_token
       stage: release
