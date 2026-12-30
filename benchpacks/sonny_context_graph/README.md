@@ -113,3 +113,9 @@ first-result check on every run.
 
 Reference scale, repeated recovery under load and multi-shard routing
 still need separate measurements.
+
+[Review the runner and recorded inputs](https://gitlab.devnw.com/geode/geode-benchmark-runner/-/merge_requests/1).
+For repeated measurements, keep the first run as well as each retry.
+Record the number of runs that returned a wrong first answer and the
+number that failed before completing a query alongside timing summaries.
+A successful retry leaves the first result in that count.
