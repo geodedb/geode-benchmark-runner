@@ -31,6 +31,28 @@ Use **Zig 0.16.0** for the main runner.
 zig build -Doptimize=ReleaseFast
 ```
 
+## Run the Zig benchmark with an assigned account
+
+For a tenant-scoped server, configure the following environment variables
+on the benchmark worker. Both the loader and benchmark connections use
+the same assignment. Keep the password in the worker's protected
+environment, outside the configuration, command arguments and result files.
+
+| Variable | Value |
+| --- | --- |
+| `GRAPHBENCH_GEODE_HOST` | Exact host in the benchmark configuration |
+| `GRAPHBENCH_GEODE_PORT` | Exact port in the benchmark configuration |
+| `GRAPHBENCH_GEODE_TRANSPORT` | `quic_tls_strict` on a trusted service |
+| `GRAPHBENCH_GEODE_TENANT` | Assigned test tenant |
+| `GRAPHBENCH_GEODE_USER` | Benchmark service account |
+| `GRAPHBENCH_GEODE_PASSWORD` | Password for this account |
+
+All six settings must be supplied together. A different destination,
+transport or a second authentication source stops the connection. Clear
+the assignment before switching targets. The CI job uses only a disposable
+service, a synthetic account and a self-signed certificate. The Go context
+graph scenario creates its own isolated service and has separate settings.
+
 ## Quick Test (with Geode running on localhost:3141)
 
 ```bash

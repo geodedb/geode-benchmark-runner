@@ -395,6 +395,7 @@ fn runBenchpackShow(ctx: *cli.Context) anyerror!void {
 
 pub fn main(init: std.process.Init) !void {
     compat.setIo(init.io);
+    try @import("connection.zig").configure(init.environ_map);
     const allocator = init.gpa;
 
     const args = try init.minimal.args.toSlice(init.arena.allocator());
@@ -418,6 +419,7 @@ test {
     _ = @import("stats.zig");
     _ = @import("output.zig");
     _ = @import("driver.zig");
+    _ = @import("connection.zig");
     _ = @import("loader.zig");
     _ = @import("dataset.zig");
     _ = @import("benchpack.zig");

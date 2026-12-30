@@ -5,6 +5,7 @@
 
 const std = @import("std");
 const geode = @import("geode_client");
+const connection = @import("connection.zig");
 const config = @import("config.zig");
 const compat = @import("compat.zig");
 
@@ -40,24 +41,7 @@ pub const GeodeDriver = struct {
     }
 
     pub fn connect(self: *GeodeDriver) !void {
-        const insecure = self.db_config.transport == .quic_tls_insecure;
-
-        var client = try geode.GeodeClient.init(
-            self.allocator,
-            self.db_config.host,
-            self.db_config.port,
-            insecure,
-            "",
-            "",
-        );
-        errdefer client.deinit();
-
-        try client.connect();
-
-        // Send HELLO message and wait for the HELLO response
-        try client.sendHello();
-
-        self.client = client;
+        self.client = try connection.connect(self.allocator, self.db_config);
         self.connected = true;
     }
 

@@ -392,7 +392,7 @@ fn loadGdcMicroPrimitives(allocator: std.mem.Allocator) !BenchPack {
 
     try operations.append(allocator, .{
         .name = try allocator.dupe(u8, "k_hop_traversal_1"),
-        .query = try allocator.dupe(u8, "MATCH (start)-[*1..1]-(neighbor) WHERE id(start) = $id RETURN neighbor LIMIT 10"),
+        .query = try allocator.dupe(u8, "MATCH (originNode)-[*1..1]-(neighbor) WHERE id(originNode) = $id RETURN neighbor LIMIT 10"),
         .weight = 1.0,
         .slo_ms = 100,
         .params = null,
@@ -400,7 +400,7 @@ fn loadGdcMicroPrimitives(allocator: std.mem.Allocator) !BenchPack {
 
     try operations.append(allocator, .{
         .name = try allocator.dupe(u8, "k_hop_traversal_2"),
-        .query = try allocator.dupe(u8, "MATCH (start)-[*1..2]-(neighbor) WHERE id(start) = $id RETURN neighbor LIMIT 10"),
+        .query = try allocator.dupe(u8, "MATCH (originNode)-[*1..2]-(neighbor) WHERE id(originNode) = $id RETURN neighbor LIMIT 10"),
         .weight = 1.0,
         .slo_ms = 150,
         .params = null,

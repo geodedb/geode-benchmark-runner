@@ -26,7 +26,7 @@
 
 variables:
   ZIG_VERSION: "0.16.0"
-  GEODE_IMAGE: "geodedb/geode:latest"
+  GEODE_IMAGE: "geodedb/geode:0.8.27@sha256:2c5a9b856ab7ba4b12e6bc88786a663c3321270eec308bde5f8f9028fa69bb85"
 
 default:
   tags:
@@ -154,11 +154,18 @@ integration-tests:
   interruptible: true
   extends: .setup-zig
   stage: integration
-  # Allow failure since Geode server image may not be accessible
-  allow_failure: true
+  # The pinned, disposable service must complete every sample successfully.
+  allow_failure: false
   variables:
-    SERVICE_PORT: "3141"
-    STARTUP_TIMEOUT: "60"
+    # Only the disposable service for this job uses this synthetic account.
+    # Nothing is published on a host port or reused across projects.
+    GEODE_ADMIN_PASSWORD: "Graphbench fixture ${CI_PIPELINE_ID} job ${CI_JOB_ID}"
+    GEODE_STRICT_TENANCY: "1"
+    GRAPHBENCH_GEODE_HOST: geode
+    GRAPHBENCH_GEODE_PORT: "3141"
+    GRAPHBENCH_GEODE_TRANSPORT: quic_tls_insecure
+    GRAPHBENCH_GEODE_TENANT: benchmark
+    GRAPHBENCH_GEODE_USER: geode
   services:
     - name: $GEODE_IMAGE
       alias: geode
@@ -166,20 +173,12 @@ integration-tests:
         - serve
         - --listen
         - "0.0.0.0:3141"
+        - --data-dir
+        - /data
         - --log-level
         - info
   script:
-    - |
-      echo "Waiting for Geode service to be ready (timeout: ${STARTUP_TIMEOUT}s)..."
-      ELAPSED=0
-      while [ $ELAPSED -lt $STARTUP_TIMEOUT ]; do
-        sleep 1
-        ELAPSED=$((ELAPSED + 1))
-        if [ $((ELAPSED % 10)) -eq 0 ]; then
-          echo "  Still waiting... (${ELAPSED}s/${STARTUP_TIMEOUT}s)"
-        fi
-      done
-      echo "Service should be ready"
+    - export GRAPHBENCH_GEODE_PASSWORD="$GEODE_ADMIN_PASSWORD"
     # Build the benchmark harness
     - zig build -Doptimize=ReleaseFast
     # Create a test configuration pointing to the Geode service
@@ -199,7 +198,7 @@ integration-tests:
           "in_flight_per_worker": 2,
           "slo_ms": 500,
           "violation_threshold": 0.1,
-          "error_threshold": 0.5
+          "error_threshold": 0.0
         },
         "scenario": {
           "network_mode": "docker",
@@ -210,8 +209,12 @@ integration-tests:
     - mkdir -p ci-results
     - set -o pipefail
     - ./zig-out/bin/graphbench run --config ci-test-config.json --out ci-results/ 2>&1 | tee integration-output.txt
-    - test -s ci-results/result.json
     - cat ci-results/summary.md
+    - |
+      test -s ci-results/result.json
+      grep -Eq '^[[:space:]]*"valid"[[:space:]]*:[[:space:]]*true,' ci-results/result.json
+      grep -Eq '^[[:space:]]*"error_rate"[[:space:]]*:[[:space:]]*0(\.0+)?,' ci-results/result.json
+      grep -Eq '^[[:space:]]*"qps"[[:space:]]*:[[:space:]]*([1-9][0-9]*(\.[0-9]+)?|0\.0*[1-9][0-9]*),' ci-results/result.json
   artifacts:
     paths:
       - integration-output.txt
