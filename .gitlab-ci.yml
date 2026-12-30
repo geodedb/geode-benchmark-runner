@@ -64,10 +64,13 @@ include:
   - project: platform/ci-catalog
     file: /workflow.yml
     ref: v1.71.0
-  - component: gitlab.devnw.com/platform/ci-catalog/zig-format@v1.58.0
+  - component: gitlab.devnw.com/platform/ci-catalog/zig-format@v1.71.0
     inputs:
       zig_version: "0.16.0"
-      paths: "src/*.zig"
+      paths: "src/ build.zig build.zig.zon"
+      image_repo: registry.devnw.com/platform/ci-catalog/zig
+      ubuntu_version: "0.16.0@sha256:15b00d92c03b69ce81ab45f77caa52482c95f1c0d7f98101936b130783bb9928"
+      tags: [container-build, linux, amd64]
       stage: lint
       allow_failure: true
 
@@ -92,43 +95,19 @@ include:
 # =============================================================================
 
 .setup-zig:
-  image: "ubuntu:26.04"
+  image: registry.devnw.com/platform/ci-catalog/zig:0.16.0@sha256:15b00d92c03b69ce81ab45f77caa52482c95f1c0d7f98101936b130783bb9928
   variables:
-    ZIG_VERSION: "0.16.0"
     GIT_STRATEGY: clone
     GIT_DEPTH: "1"
-  cache:
-    key: "linux-zig-${ZIG_VERSION}"
-    paths:
-      - zig-${ZIG_VERSION}/
+    ZIG_GLOBAL_CACHE_DIR: "$CI_PROJECT_DIR/.zig-global"
   before_script:
-    - apt-get update && apt-get install -y curl xz-utils git libssl-dev
-    # Install Zig
-    - |
-      if [ ! -f "zig-${ZIG_VERSION}/zig" ]; then
-        MAJOR=$(echo $ZIG_VERSION | cut -d. -f1)
-        MINOR=$(echo $ZIG_VERSION | cut -d. -f2)
-        if [ "$MAJOR" -eq 0 ] && [ "$MINOR" -lt 15 ]; then
-          ARCHIVE_NAME="zig-linux-x86_64-${ZIG_VERSION}"
-        else
-          ARCHIVE_NAME="zig-x86_64-linux-${ZIG_VERSION}"
-        fi
-        curl -L "https://ziglang.org/download/${ZIG_VERSION}/${ARCHIVE_NAME}.tar.xz" | tar -xJ
-        mv "${ARCHIVE_NAME}" "zig-${ZIG_VERSION}"
-      fi
-    - export PATH="$PWD/zig-${ZIG_VERSION}:$PATH"
-    - zig version
-
-# =============================================================================
-# Build Stage
-# =============================================================================
+    - test "$(zig version)" = "$ZIG_VERSION"
 
 build:
   interruptible: true
   extends: .setup-zig
   stage: build
   script:
-    - export PATH="$PWD/zig-${ZIG_VERSION}:$PATH"
     - zig build
   artifacts:
     paths:
@@ -140,7 +119,6 @@ build-release:
   extends: .setup-zig
   stage: build
   script:
-    - export PATH="$PWD/zig-${ZIG_VERSION}:$PATH"
     - zig build -Doptimize=ReleaseFast
   artifacts:
     paths:
@@ -160,23 +138,8 @@ test:
   extends: .setup-zig
   stage: test
   script:
-    - export PATH="$PWD/zig-${ZIG_VERSION}:$PATH"
-    - apt-get install -y bc
+    - set -o pipefail
     - zig build test --summary all 2>&1 | tee test-output.txt
-    # Parse test results for coverage-like metrics
-    - |
-      if grep -q "tests passed" test-output.txt; then
-        SUMMARY=$(grep "tests passed" test-output.txt | tail -1)
-        PASSED=$(echo "$SUMMARY" | grep -oP '\d+(?=/\d+ tests passed)' | tail -1)
-        TOTAL=$(echo "$SUMMARY" | grep -oP '(?<=\d)/\d+(?= tests passed)' | tail -1 | tr -d '/')
-        if [ -n "$PASSED" ] && [ -n "$TOTAL" ] && [ "$TOTAL" -gt 0 ]; then
-          COVERAGE_PCT=$(echo "scale=1; $PASSED * 100 / $TOTAL" | bc 2>/dev/null || echo "100")
-          echo "COVERAGE: ${COVERAGE_PCT}% (${PASSED}/${TOTAL} tests passed)"
-        else
-          echo "COVERAGE: 100.0% (all tests passed)"
-        fi
-      fi
-  coverage: '/COVERAGE: (\d+\.?\d*)%/'
   artifacts:
     paths:
       - test-output.txt
@@ -206,7 +169,6 @@ integration-tests:
         - --log-level
         - info
   script:
-    - export PATH="$PWD/zig-${ZIG_VERSION}:$PATH"
     - |
       echo "Waiting for Geode service to be ready (timeout: ${STARTUP_TIMEOUT}s)..."
       ELAPSED=0
@@ -246,16 +208,10 @@ integration-tests:
       }
       EOF
     - mkdir -p ci-results
-    # Run benchmark (may fail if server isn't ready, but that's OK for integration test)
-    - |
-      echo "Running integration benchmark..."
-      ./zig-out/bin/graphbench run --config ci-test-config.json --out ci-results/ 2>&1 | tee integration-output.txt || true
-      if [ -f ci-results/result.json ]; then
-        echo "Benchmark completed successfully"
-        cat ci-results/summary.md
-      else
-        echo "Benchmark did not produce results (server may not be ready)"
-      fi
+    - set -o pipefail
+    - ./zig-out/bin/graphbench run --config ci-test-config.json --out ci-results/ 2>&1 | tee integration-output.txt
+    - test -s ci-results/result.json
+    - cat ci-results/summary.md
   artifacts:
     paths:
       - integration-output.txt
