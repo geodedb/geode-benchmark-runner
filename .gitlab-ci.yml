@@ -23,18 +23,6 @@
 #
 # =============================================================================
 
-workflow:
-  # An open MR owns push validation; keep schedules, API, trigger,
-  # parent pipelines, tags and manual runs admitted as before.
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
-      when: never
-    - when: always
-  # SRE-172: a newer commit on the same ref cancels the superseded pipeline's
-  # interruptible (validation) jobs. Release/deploy jobs stay non-interruptible.
-  auto_cancel:
-    on_job_failure: all
-    on_new_commit: interruptible
 
 variables:
   ZIG_VERSION: "0.16.0"
@@ -42,8 +30,9 @@ variables:
 
 default:
   tags:
-    - company
+    - container-build
     - linux
+    - amd64
 
 stages:
   - lint
@@ -59,7 +48,23 @@ stages:
 # =============================================================================
 
 include:
-  - component: gitlab.com/devnw/ci-catalog/zig-format@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/go-test@v1.71.0
+    inputs:
+      stage: test
+      go_version: '1.27.5'
+      tags: [container-build, linux, amd64]
+      cache_key: gbx-go
+      cache_lockfile: benchpacks/sonny_context_graph/go.sum
+      coverage_report: false
+      goprivate: 'geodedb.com/*,gitlab.devnw.com/*'
+      changes: ['benchpacks/sonny_context_graph/**/*', 'Makefile', '.gitlab-ci.yml']
+  - component: gitlab.devnw.com/platform/ci-catalog/mr-policy@v1.71.0
+    inputs:
+      image: registry.devnw.com/platform/ci-catalog/signing@sha256:5a0097d01491c6481908c15e9a9480dda9be306fc844ab7abccc2c8cb270ee71
+  - project: platform/ci-catalog
+    file: /workflow.yml
+    ref: v1.71.0
+  - component: gitlab.devnw.com/platform/ci-catalog/zig-format@v1.58.0
     inputs:
       zig_version: "0.16.0"
       paths: "src/*.zig"
@@ -67,17 +72,17 @@ include:
       allow_failure: true
 
   # Security scanning
-  - component: gitlab.com/devnw/ci-catalog/security-gitleaks@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/security-gitleaks@v1.58.0
 
   # SBOM generation and scanning
-  - component: gitlab.com/devnw/ci-catalog/sbom-generate@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/sbom-generate@v1.58.0
 
-  - component: gitlab.com/devnw/ci-catalog/sbom-scan@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/sbom-scan@v1.58.0
     inputs:
       allow_failure: true
 
   # Release creation
-  - component: gitlab.com/devnw/ci-catalog/release-semantic@aad997d40e358eeef7ec943f761498341c37c724
+  - component: gitlab.devnw.com/platform/ci-catalog/release-semantic@v1.58.0
     inputs:
       release_auth: job_token
       stage: release
@@ -98,22 +103,6 @@ include:
       - zig-${ZIG_VERSION}/
   before_script:
     - apt-get update && apt-get install -y curl xz-utils git libssl-dev
-    # Clone geode-client-zig dependency (relative path: ../geode-client-zig)
-    - |
-      echo "Cloning geode-client-zig dependency..."
-      mkdir -p ..
-      cd ..
-      if [ ! -d "geode-client-zig" ]; then
-        # Use GEODE_CLONE_TOKEN if set, otherwise fall back to CI_JOB_TOKEN
-        if [ -n "${GEODE_CLONE_TOKEN}" ]; then
-          echo "Using GEODE_CLONE_TOKEN for authentication"
-          git clone --depth 1 https://oauth2:${GEODE_CLONE_TOKEN}@gitlab.com/devnw/codepros/geode/geode-client-zig.git
-        else
-          echo "Using CI_JOB_TOKEN for authentication (requires project token access to be configured)"
-          git clone --depth 1 https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/devnw/codepros/geode/geode-client-zig.git
-        fi
-      fi
-      cd -
     # Install Zig
     - |
       if [ ! -f "zig-${ZIG_VERSION}/zig" ]; then
@@ -278,3 +267,11 @@ integration-tests:
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# This nested Go module has its own lock file. The live scenario uses
+# an explicitly reviewed local server image on a dedicated test worker.
+go-test:
+  image: golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb
+  script:
+    - make test-sonny-context
+  artifacts: null

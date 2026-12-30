@@ -139,3 +139,11 @@ help:
 	@echo "Run targets:"
 	@echo "  make run CONFIG=<file> [OUT=<dir>] - Run benchmark"
 	@echo "  make validate CONFIG=<file>        - Validate config"
+
+.PHONY: test-sonny-context sonny-context
+test-sonny-context:
+	cd benchpacks/sonny_context_graph && GOWORK=off go test -race -count=1 -mod=readonly ./...
+	cd benchpacks/sonny_context_graph && GOWORK=off go vet -mod=readonly ./...
+
+sonny-context:
+	@cd benchpacks/sonny_context_graph && GOWORK=off go run -mod=readonly . -size smoke

@@ -16,9 +16,16 @@ Connects to Geode (or any graph database supporting QUIC/GQL protocol) to measur
 - **Dataset preparation** - SNB CSV, Graphalytics, FinBench format support
 - **Dataset verification** - Validates prepared datasets for integrity
 
+## Sonny capacity checks
+
+The [Sonny context graph](benchpacks/sonny_context_graph/README.md)
+uses the Go client for strict tenant selection and parameter binding.
+Run `make test-sonny-context` for the deterministic corpus checks.
+To measure a local Geode build, follow the scenario's setup instructions.
+
 ## Build
 
-Requires **Zig 0.15.2**:
+Use **Zig 0.16.0** for the main runner.
 
 ```bash
 zig build -Doptimize=ReleaseFast

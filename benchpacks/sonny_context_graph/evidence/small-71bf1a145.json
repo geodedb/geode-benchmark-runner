@@ -1,0 +1,184 @@
+{
+  "schema": "sonny-context-graph/v1",
+  "files_ingested": 40,
+  "vectors_refreshed": 40,
+  "finished_utc": "2026-12-30T20:41:42.991160351Z",
+  "started_utc": "2026-12-30T20:39:14.140248301Z",
+  "input_sha256": "c948e63da85a7b7df90a8488b273a42392b83ea70b3272d8a8a47f12d95c934f",
+  "runner_sha256": "c084ee0bbc2f0343e805acd569867ca1a5311f583e5d5f0c207c905c9a1d63f5",
+  "image_id": "sha256:3d80ffbed2eef6baa974b4f10942a9103d95d4da3f5892a8e7f65de766f17e0d",
+  "engine_version": "v0.8.27-93-g71bf1a145",
+  "host": {
+    "OS": "linux",
+    "Arch": "amd64",
+    "CPU": "Intel Core Processor (Haswell, no TSX)",
+    "RAM": "7943444 kB",
+    "Go": "go1.27.5",
+    "CPUs": 4
+  },
+  "container_limits": "4 CPUs, 12 GiB RAM, 1024 processes",
+  "client": "geodedb.com/geode v0.2.5 over QUIC",
+  "config": {
+    "size": "small",
+    "seed": 20260906,
+    "samples_per_operation": 40,
+    "concurrent_readers": 4,
+    "updates_per_commit": 64,
+    "reembed_stride": 30
+  },
+  "shape": {
+    "Repos": 4,
+    "Files": 40,
+    "Symbols": 400,
+    "Docs": 120,
+    "Chunks": 1200,
+    "Contains": 1640,
+    "Calls": 1200,
+    "DependsOn": 1200,
+    "Mentions": 2400,
+    "Supersedes": 80
+  },
+  "dimensions": 1024,
+  "build": {
+    "ingest": {
+      "items": 8284,
+      "elapsed_ms": 17429.506288,
+      "items_per_second": 475.2859813191285
+    },
+    "reembed": {
+      "items": 40,
+      "elapsed_ms": 27165.899059,
+      "items_per_second": 1.4724342423980292
+    },
+    "text_index": {
+      "items": 1200,
+      "elapsed_ms": 2665.355952,
+      "items_per_second": 450.2212918689368
+    },
+    "vector_index": {
+      "items": 1200,
+      "elapsed_ms": 26387.405507,
+      "items_per_second": 45.47624053761808
+    }
+  },
+  "cold": {
+    "bm25": {
+      "queries": 1,
+      "readers": 1,
+      "recall_at_1": 1,
+      "queries_per_second": 2.030472894558442,
+      "p50_ms": 492.267558,
+      "p95_ms": 492.267558,
+      "p99_ms": 492.267558
+    },
+    "exact": {
+      "queries": 1,
+      "readers": 1,
+      "recall_at_1": 1,
+      "queries_per_second": 4.3760142397603845,
+      "p50_ms": 228.512854,
+      "p95_ms": 228.512854,
+      "p99_ms": 228.512854
+    },
+    "knn": {
+      "queries": 1,
+      "readers": 1,
+      "recall_at_1": 1,
+      "queries_per_second": 0.03821806217803493,
+      "p50_ms": 26165.015795,
+      "p95_ms": 26165.015795,
+      "p99_ms": 26165.015795
+    },
+    "traversal": {
+      "queries": 1,
+      "readers": 1,
+      "recall_at_1": 1,
+      "queries_per_second": 1.139396644197275,
+      "p50_ms": 877.651241,
+      "p95_ms": 877.651241,
+      "p99_ms": 877.651241
+    }
+  },
+  "warm": {
+    "bm25": {
+      "queries": 40,
+      "readers": 4,
+      "recall_at_1": 1,
+      "queries_per_second": 8.456024784730412,
+      "p50_ms": 444.178511,
+      "p95_ms": 632.022146,
+      "p99_ms": 649.977976
+    },
+    "exact": {
+      "queries": 40,
+      "readers": 4,
+      "recall_at_1": 1,
+      "queries_per_second": 867.6426909443503,
+      "p50_ms": 3.636289,
+      "p95_ms": 7.695503,
+      "p99_ms": 9.717505
+    },
+    "knn": {
+      "queries": 40,
+      "readers": 4,
+      "recall_at_1": 1,
+      "queries_per_second": 22.072805138018847,
+      "p50_ms": 171.060001,
+      "p95_ms": 275.895024,
+      "p99_ms": 306.407686
+    },
+    "traversal": {
+      "queries": 40,
+      "readers": 4,
+      "recall_at_1": 1,
+      "queries_per_second": 4.574577597196957,
+      "p50_ms": 823.349873,
+      "p95_ms": 1194.810514,
+      "p99_ms": 1219.049916
+    }
+  },
+  "start_to_discovery_ms": {
+    "bm25": 1516.176478,
+    "exact": 2047.016401,
+    "knn": 1506.086392,
+    "traversal": 1882.975156
+  },
+  "post_query_resources": {
+    "bm25": {
+      "rss_bytes": 501448704,
+      "writable_layer_bytes": 17540199
+    },
+    "exact": {
+      "rss_bytes": 492490752,
+      "writable_layer_bytes": 17540199
+    },
+    "knn": {
+      "rss_bytes": 787972096,
+      "writable_layer_bytes": 17540199
+    },
+    "traversal": {
+      "rss_bytes": 501534720,
+      "writable_layer_bytes": 17540199
+    }
+  },
+  "federation": "unavailable",
+  "reference_vector": {
+    "after": {
+      "stored_vector_matches": true,
+      "in_first_20_candidates": true
+    },
+    "before": {
+      "stored_vector_matches": true,
+      "in_first_20_candidates": true
+    }
+  },
+  "pre_restart_hits": {
+    "bm25": true,
+    "exact": true,
+    "knn": true,
+    "traversal": true
+  },
+  "recall_loss": false,
+  "stage": "complete",
+  "result": "passed"
+}
