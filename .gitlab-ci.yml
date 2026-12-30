@@ -90,6 +90,20 @@ include:
       release_auth: job_token
       stage: release
 
+# Keep the catalog formats, sources and retention. The runner has a
+# read-only system image, so use the same Syft release preinstalled.
+sbom-generate:
+  image:
+    name: docker.io/anchore/syft:v1.18.1-debug@sha256:1cd918528969dfdfeb851464da699d3e4fba3a7eea6025ff25459c523c69399d
+    entrypoint: [""]
+  tags: [container-build, linux, amd64]
+  variables:
+    SYFT_CHECK_FOR_APP_UPDATE: "false"
+  before_script:
+    - export PATH="/:$PATH"
+    - export HOME=/tmp
+    - syft version | grep -Eq '^Version[[:space:]]*[:][[:space:]]*1[.]18[.]1$'
+
 # =============================================================================
 # Common setup template for Zig jobs
 # =============================================================================
