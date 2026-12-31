@@ -2,7 +2,7 @@ module gitlab.devnw.com/geode/geode-benchmark-runner/benchpacks/sonny_context_gr
 
 go 1.27.5
 
-require geodedb.com/geode v0.2.5
+require geodedb.com/geode v0.2.6
 
 require (
 	github.com/quic-go/quic-go v0.65.0 // indirect

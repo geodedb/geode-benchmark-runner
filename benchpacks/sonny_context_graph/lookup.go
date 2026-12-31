@@ -132,6 +132,15 @@ func (op operation) check(ctx context.Context, db queryer, p probe) (bool, error
 	return ok, rows.Err()
 }
 
+var errWarmupMiss = errors.New("warm-up query missed its reference answer")
+
+func warmupResult(hit bool, err error) error {
+	if err == nil && !hit {
+		return errWarmupMiss
+	}
+	return err
+}
+
 func (op operation) measure(ctx context.Context, r *sql.DB, plans []probe, readers int, warm bool) (timing, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -151,7 +160,7 @@ func (op operation) measure(ctx context.Context, r *sql.DB, plans []probe, reade
 			defer func() { _ = conn.Close() }()
 			// Check one fixed reference to warm each connection. Every
 			// measured query still compares its own expected answer.
-			if _, err := op.check(ctx, conn, plans[0]); err != nil {
+			if err := warmupResult(op.check(ctx, conn, plans[0])); err != nil {
 				return timing{}, err
 			}
 			clients[i] = conn

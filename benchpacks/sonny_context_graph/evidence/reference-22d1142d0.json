@@ -1,0 +1,487 @@
+{
+  "count_checks": {
+    "post_ingest_shape_calls": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 3850.627115
+    },
+    "post_ingest_shape_chunk": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 1874.39742
+    },
+    "post_ingest_shape_contains": {
+      "expected": 164000,
+      "actual": 164000,
+      "elapsed_ms": 16827.530865
+    },
+    "post_ingest_shape_depends_on": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 4209.620039
+    },
+    "post_ingest_shape_doc": {
+      "expected": 12000,
+      "actual": 12000,
+      "elapsed_ms": 124.572519
+    },
+    "post_ingest_shape_file": {
+      "expected": 4000,
+      "actual": 4000,
+      "elapsed_ms": 57.20238
+    },
+    "post_ingest_shape_mentions": {
+      "expected": 240000,
+      "actual": 240000,
+      "elapsed_ms": 4396.883058
+    },
+    "post_ingest_shape_repo": {
+      "expected": 8,
+      "actual": 8,
+      "elapsed_ms": 181.821574
+    },
+    "post_ingest_shape_supersedes": {
+      "expected": 8000,
+      "actual": 8000,
+      "elapsed_ms": 5635.341556
+    },
+    "post_ingest_shape_symbol": {
+      "expected": 40000,
+      "actual": 40000,
+      "elapsed_ms": 490.554687
+    },
+    "recovered_shape_bm25_calls": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 6971.543514
+    },
+    "recovered_shape_bm25_chunk": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 32224.713345
+    },
+    "recovered_shape_bm25_contains": {
+      "expected": 164000,
+      "actual": 164000,
+      "elapsed_ms": 13762.193904
+    },
+    "recovered_shape_bm25_depends_on": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 7062.689854
+    },
+    "recovered_shape_bm25_doc": {
+      "expected": 12000,
+      "actual": 12000,
+      "elapsed_ms": 16350.869645
+    },
+    "recovered_shape_bm25_file": {
+      "expected": 4000,
+      "actual": 4000,
+      "elapsed_ms": 19956.056148
+    },
+    "recovered_shape_bm25_mentions": {
+      "expected": 240000,
+      "actual": 240000,
+      "elapsed_ms": 10609.582385
+    },
+    "recovered_shape_bm25_repo": {
+      "expected": 8,
+      "actual": 8,
+      "elapsed_ms": 182.621027
+    },
+    "recovered_shape_bm25_supersedes": {
+      "expected": 8000,
+      "actual": 8000,
+      "elapsed_ms": 10446.068092
+    },
+    "recovered_shape_bm25_symbol": {
+      "expected": 40000,
+      "actual": 40000,
+      "elapsed_ms": 3494.357728
+    },
+    "recovered_shape_exact_calls": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 6723.135304
+    },
+    "recovered_shape_exact_chunk": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 33079.905517
+    },
+    "recovered_shape_exact_contains": {
+      "expected": 164000,
+      "actual": 164000,
+      "elapsed_ms": 13869.878044
+    },
+    "recovered_shape_exact_depends_on": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 6714.510661
+    },
+    "recovered_shape_exact_doc": {
+      "expected": 12000,
+      "actual": 12000,
+      "elapsed_ms": 15244.375625
+    },
+    "recovered_shape_exact_file": {
+      "expected": 4000,
+      "actual": 4000,
+      "elapsed_ms": 23946.523909
+    },
+    "recovered_shape_exact_mentions": {
+      "expected": 240000,
+      "actual": 240000,
+      "elapsed_ms": 8712.213713
+    },
+    "recovered_shape_exact_repo": {
+      "expected": 8,
+      "actual": 8,
+      "elapsed_ms": 249.0366
+    },
+    "recovered_shape_exact_supersedes": {
+      "expected": 8000,
+      "actual": 8000,
+      "elapsed_ms": 11923.065068
+    },
+    "recovered_shape_exact_symbol": {
+      "expected": 40000,
+      "actual": 40000,
+      "elapsed_ms": 3342.195245
+    },
+    "recovered_shape_knn_calls": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 3615.715433
+    },
+    "recovered_shape_knn_chunk": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 1678.747783
+    },
+    "recovered_shape_knn_contains": {
+      "expected": 164000,
+      "actual": 164000,
+      "elapsed_ms": 5504.791774
+    },
+    "recovered_shape_knn_depends_on": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 2485.632045
+    },
+    "recovered_shape_knn_doc": {
+      "expected": 12000,
+      "actual": 12000,
+      "elapsed_ms": 92.707659
+    },
+    "recovered_shape_knn_file": {
+      "expected": 4000,
+      "actual": 4000,
+      "elapsed_ms": 33.058565
+    },
+    "recovered_shape_knn_mentions": {
+      "expected": 240000,
+      "actual": 240000,
+      "elapsed_ms": 3680.515033
+    },
+    "recovered_shape_knn_repo": {
+      "expected": 8,
+      "actual": 8,
+      "elapsed_ms": 2.069686
+    },
+    "recovered_shape_knn_supersedes": {
+      "expected": 8000,
+      "actual": 8000,
+      "elapsed_ms": 2294.233568
+    },
+    "recovered_shape_knn_symbol": {
+      "expected": 40000,
+      "actual": 40000,
+      "elapsed_ms": 307.383662
+    },
+    "recovered_shape_traversal_calls": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 7327.24949
+    },
+    "recovered_shape_traversal_chunk": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 75356.779959
+    },
+    "recovered_shape_traversal_contains": {
+      "expected": 164000,
+      "actual": 164000,
+      "elapsed_ms": 14024.864194
+    },
+    "recovered_shape_traversal_depends_on": {
+      "expected": 120000,
+      "actual": 120000,
+      "elapsed_ms": 7173.790085
+    },
+    "recovered_shape_traversal_doc": {
+      "expected": 12000,
+      "actual": 12000,
+      "elapsed_ms": 18191.036253
+    },
+    "recovered_shape_traversal_file": {
+      "expected": 4000,
+      "actual": 4000,
+      "elapsed_ms": 21221.463759
+    },
+    "recovered_shape_traversal_mentions": {
+      "expected": 240000,
+      "actual": 240000,
+      "elapsed_ms": 9930.434735
+    },
+    "recovered_shape_traversal_repo": {
+      "expected": 8,
+      "actual": 8,
+      "elapsed_ms": 2.535269
+    },
+    "recovered_shape_traversal_supersedes": {
+      "expected": 8000,
+      "actual": 8000,
+      "elapsed_ms": 16598.303822
+    },
+    "recovered_shape_traversal_symbol": {
+      "expected": 40000,
+      "actual": 40000,
+      "elapsed_ms": 659.13483
+    }
+  },
+  "index_checks": {
+    "built_fulltext": {
+      "indexed": 120000,
+      "total": 120000,
+      "elapsed_ms": 39611.814369,
+      "complete": true
+    },
+    "built_vector": {
+      "indexed": 120000,
+      "total": 120000,
+      "generation": 1798729397925247,
+      "elapsed_ms": 40287.869554,
+      "complete": true
+    },
+    "recovered_fulltext": {
+      "indexed": 120000,
+      "total": 120000,
+      "elapsed_ms": 102083.755219,
+      "complete": true
+    },
+    "recovered_vector": {
+      "indexed": 120000,
+      "total": 120000,
+      "generation": 1798733593749467,
+      "elapsed_ms": 11050.551982,
+      "complete": true
+    },
+    "refreshed_fulltext": {
+      "indexed": 120000,
+      "total": 120000,
+      "elapsed_ms": 48882.719544,
+      "complete": true
+    },
+    "refreshed_vector": {
+      "indexed": 120000,
+      "total": 120000,
+      "generation": 1798731401111235,
+      "elapsed_ms": 53739.07957,
+      "complete": true
+    }
+  },
+  "refresh_cost": {
+    "resolve_ms": 684.9879,
+    "update_ms": 1400.762857,
+    "commit_ms": 1921199.870299
+  },
+  "schema": "sonny-context-graph/v1",
+  "files_ingested": 4000,
+  "vectors_refreshed": 200,
+  "finished_utc": "2026-12-31T16:16:59.311237056Z",
+  "started_utc": "2026-12-31T14:21:48.441329886Z",
+  "input_sha256": "c922ecbcf1a834d485eb447614ea63744cf108ef4b84426f44698dfa72342ccc",
+  "runner_sha256": "99c300dbe014eb56a342d14d87545fea69cbb01f11e42b086117bf056267677d",
+  "image_id": "sha256:bf03f3db05d38ce72f78d65162382def78686bff79f0a3abcd3bd4101e08e6c6",
+  "engine_version": "v0.8.27-106-g22d1142d0",
+  "host": {
+    "OS": "linux",
+    "Arch": "amd64",
+    "CPU": "Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz",
+    "RAM": "263786460 kB",
+    "Go": "go1.27.5",
+    "CPUs": 56
+  },
+  "container_limits": "4 CPUs, 12 GiB RAM, 1024 processes",
+  "client": "geodedb.com/geode v0.2.6 over QUIC",
+  "config": {
+    "size": "reference",
+    "seed": 20260906,
+    "samples_per_operation": 40,
+    "concurrent_readers": 4,
+    "updates_per_commit": 256,
+    "reembed_stride": 600
+  },
+  "shape": {
+    "Repos": 8,
+    "Files": 4000,
+    "Symbols": 40000,
+    "Docs": 12000,
+    "Chunks": 120000,
+    "Contains": 164000,
+    "Calls": 120000,
+    "DependsOn": 120000,
+    "Mentions": 240000,
+    "Supersedes": 8000
+  },
+  "dimensions": 1024,
+  "build": {
+    "ingest": {
+      "items": 828008,
+      "elapsed_ms": 955690.698456,
+      "items_per_second": 866.3974666047475
+    },
+    "reembed": {
+      "items": 200,
+      "elapsed_ms": 1923285.895936,
+      "items_per_second": 0.10398869997570827
+    },
+    "ref_index": {
+      "items": 120000,
+      "elapsed_ms": 0.779295,
+      "items_per_second": 153985332.89704156
+    },
+    "text_index": {
+      "items": 120000,
+      "elapsed_ms": 19046.76215,
+      "items_per_second": 6300.283431638275
+    },
+    "vector_index": {
+      "items": 120000,
+      "elapsed_ms": 1489027.404897,
+      "items_per_second": 80.58951742953363
+    }
+  },
+  "cold": {
+    "bm25": {
+      "queries": 1,
+      "readers": 1,
+      "recall_at_1": 1,
+      "queries_per_second": 2.8303221182526976,
+      "p50_ms": 353.306297,
+      "p95_ms": 353.306297,
+      "p99_ms": 353.306297
+    },
+    "exact": {
+      "queries": 1,
+      "readers": 1,
+      "recall_at_1": 1,
+      "queries_per_second": 3.6826675971343716,
+      "p50_ms": 271.534479,
+      "p95_ms": 271.534479,
+      "p99_ms": 271.534479
+    },
+    "knn": {
+      "queries": 1,
+      "readers": 1,
+      "recall_at_1": 1,
+      "queries_per_second": 0.0006400952312579334,
+      "p50_ms": 1562267.525883,
+      "p95_ms": 1562267.525883,
+      "p99_ms": 1562267.525883
+    },
+    "traversal": {
+      "queries": 1,
+      "readers": 1,
+      "recall_at_1": 1,
+      "queries_per_second": 2.335753433158717,
+      "p50_ms": 428.121358,
+      "p95_ms": 428.121358,
+      "p99_ms": 428.121358
+    }
+  },
+  "warm": {
+    "bm25": {
+      "queries": 40,
+      "readers": 4,
+      "recall_at_1": 1,
+      "queries_per_second": 91.90384053374957,
+      "p50_ms": 1.746567,
+      "p95_ms": 98.5393,
+      "p99_ms": 213.347408
+    },
+    "exact": {
+      "queries": 40,
+      "readers": 4,
+      "recall_at_1": 1,
+      "queries_per_second": 95.6870644121493,
+      "p50_ms": 1.882855,
+      "p95_ms": 125.952986,
+      "p99_ms": 173.50723
+    },
+    "knn": {
+      "queries": 40,
+      "readers": 4,
+      "recall_at_1": 1,
+      "queries_per_second": 43.37608896349094,
+      "p50_ms": 89.611352,
+      "p95_ms": 108.86692,
+      "p99_ms": 145.172638
+    },
+    "traversal": {
+      "queries": 40,
+      "readers": 4,
+      "recall_at_1": 1,
+      "queries_per_second": 28.465407980125406,
+      "p50_ms": 24.535353,
+      "p95_ms": 471.555924,
+      "p99_ms": 522.841727
+    }
+  },
+  "start_to_discovery_ms": {
+    "bm25": 4531.527229,
+    "exact": 4532.190304,
+    "knn": 5984.923553,
+    "traversal": 2866.72936
+  },
+  "post_query_resources": {
+    "bm25": {
+      "rss_bytes": 1061085184,
+      "writable_layer_bytes": 1600294783
+    },
+    "exact": {
+      "rss_bytes": 1048666112,
+      "writable_layer_bytes": 1600294783
+    },
+    "knn": {
+      "rss_bytes": 5224894464,
+      "writable_layer_bytes": 1600294783
+    },
+    "traversal": {
+      "rss_bytes": 1056505856,
+      "writable_layer_bytes": 1600294783
+    }
+  },
+  "federation": "unavailable",
+  "reference_vector": {
+    "after": {
+      "stored_vector_matches": true,
+      "in_first_20_candidates": true
+    },
+    "before": {
+      "stored_vector_matches": true,
+      "in_first_20_candidates": true
+    }
+  },
+  "pre_restart_hits": {
+    "bm25": true,
+    "exact": true,
+    "knn": true,
+    "traversal": true
+  },
+  "recall_loss": false,
+  "stage": "complete",
+  "result": "passed"
+}

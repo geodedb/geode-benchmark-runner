@@ -41,6 +41,7 @@ one created by that run.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | smoke | 2 | 4 | 40 | 12 | 120 | 652 |
 | small | 4 | 40 | 400 | 120 | 1,200 | 6,520 |
+| medium | 8 | 400 | 4,000 | 1,200 | 12,000 | 65,200 |
 | reference | 8 | 4,000 | 40,000 | 12,000 | 120,000 | 652,000 |
 
 The reference topology in SONNY-668 has 176,008 nodes. Repository
@@ -66,7 +67,9 @@ The JSON report includes the image, server and client versions, machine,
 limits, configuration, timestamps and the last completed write counts.
 Progress goes to standard error. Check the exit status and `result` before
 using results. A failed operation can leave some fields empty. Preserve
-the report for investigation.
+the report for investigation. If the worker exited before cleanup and
+Docker still knows its outcome, `worker_exit` gives its code and the
+out-of-memory flag. Exit code 137 alone cannot establish the cause.
 
 - `build` gives elapsed time and items per second for ingest, text
   indexing, vector indexing and re-embedding. Ingest counts nodes and
@@ -77,6 +80,7 @@ the report for investigation.
   and Docker cache remain intact.
 - Warm samples use one reserved connection per reader. Each reader
   makes one untimed priming request before the shared starting signal.
+  An incorrect priming result fails the run before timing starts.
   The report gives measured request count, throughput, nearest-rank
   p50, p95 and p99 in milliseconds, and the fraction of correct first
   results. Use enough samples for the percentiles being compared.
@@ -111,8 +115,34 @@ vector result after restart. The runner now checks the stored vector and
 its position among the first twenty candidates across restart. Keep the
 first-result check on every run.
 
-Reference scale, repeated recovery under load and multi-shard routing
-still need separate measurements.
+## Medium and reference runs on December 31, 2026
+
+Both runs used Geode `22d1142d0`, Go client `v0.2.6`, four readers and
+40 timed requests per operation. Each report contains the complete image
+ID, hardware, limits, input and runner digests, build costs, disk use and
+resident memory. To reproduce them, set `GEODE_BENCH_IMAGE_ID` to the
+reviewed local image as above. From `benchpacks/sonny_context_graph` run
+
+```sh
+GOWORK=off go run -mod=readonly . -size medium -readers 4 -samples 40 \
+  -refresh-every 60 -batch 256 > medium.json
+GOWORK=off go run -mod=readonly . -size reference -readers 4 -samples 40 \
+  -refresh-every 600 -batch 256 > reference.json
+```
+
+| Scenario | First vector read after restart | Warm vector p95 | Time to refresh 200 vectors |
+| --- | ---: | ---: | ---: |
+| [Medium](evidence/medium-22d1142d0.json) | 79.2 s | 49.3 ms | 102.1 s |
+| [Reference](evidence/reference-22d1142d0.json) | 1,562.3 s | 108.9 ms | 1,923.3 s |
+
+Every cold and timed warm query in both runs returned the expected
+first result. At reference scale, the transaction that refreshed the
+vectors spent 0.7 seconds resolving identifiers, 1.4 seconds updating
+values and 1,921.2 seconds committing. A first vector search after restart
+took over 26 minutes. Allow for these delays when planning recovery.
+
+These scenarios measure one container. Repeated recovery under load and
+multi-shard routing still need separate measurements.
 
 [Review the runner and recorded inputs](https://gitlab.devnw.com/geode/geode-benchmark-runner/-/merge_requests/1).
 For repeated measurements, keep the first run as well as each retry.

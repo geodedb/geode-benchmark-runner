@@ -1,7 +1,7 @@
 dario.cat/mergo v1.0.2 h1:85+piFYR1tMbRrLcDwR18y4UKJ3aH1Tbzi24VRW1TK8=
 dario.cat/mergo v1.0.2/go.mod h1:E/hbnu0NxMFBjpMIE34DRGLWqDy0g5FuKDhCb31ngxA=
-geodedb.com/geode v0.2.5 h1:38i3SJlflarCxEKC0mjPvyMkB97cdRyNCNIWzpZMH8I=
-geodedb.com/geode v0.2.5/go.mod h1:kp8hKvT3FMNVn3vd+xkR9Bwec8KNYn346gIQlNtS2YI=
+geodedb.com/geode v0.2.6 h1:yK2E++Sqb0+Y+YVJ22693Behtsjs6yEa27SOOZR3ZGg=
+geodedb.com/geode v0.2.6/go.mod h1:kp8hKvT3FMNVn3vd+xkR9Bwec8KNYn346gIQlNtS2YI=
 github.com/Azure/go-ansiterm v0.0.0-20261013165250-51075c6ea6bc h1:58s5YzGPNAP7+e1uemaL0ax/NPSeJOHdRpRIowd+JDk=
 github.com/Azure/go-ansiterm v0.0.0-20261013165250-51075c6ea6bc/go.mod h1:DMNF6Kxv+EcuUvVuNkvC3f+BjEEmc/Fn9aU+qiD8zpU=
 github.com/Microsoft/go-winio v0.6.4 h1:kJF2pamtYCWXf0xAT8sAkwKC0pMl2HYBrRPHAqyUc+g=

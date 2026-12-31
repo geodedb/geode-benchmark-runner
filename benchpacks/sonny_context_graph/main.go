@@ -14,6 +14,7 @@ import (
 	"os/signal"
 	"runtime"
 	"runtime/debug"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -39,36 +40,78 @@ type host struct {
 
 func (r *report) step(name string) {
 	r.Stage = name
-	fmt.Fprintln(os.Stderr, "context-graph", name)
+	fmt.Fprintln(os.Stderr, "context-graph", name, time.Now().UTC().Format(time.RFC3339Nano))
+}
+
+type refreshProgress struct {
+	Step   string `json:"step"`
+	From   int    `json:"from"`
+	Count  int    `json:"count"`
+	Offset int    `json:"offset"`
+}
+type refreshBreakdown struct {
+	ResolveMS float64 `json:"resolve_ms"`
+	UpdateMS  float64 `json:"update_ms"`
+	CommitMS  float64 `json:"commit_ms"`
+}
+type workerExit struct {
+	Code            int  `json:"code"`
+	KilledForMemory bool `json:"out_of_memory"`
+}
+
+var errWorkerMemory = errors.New("test worker reached its memory limit")
+
+// Do not copy server logs or a full Docker inspection into the report.
+// Only Docker's explicit OOM verdict can explain an out-of-memory exit.
+func (r *report) withExit(prev error, state string) error {
+	fields := strings.Fields(state)
+	if len(fields) != 3 || fields[0] != "false" || fields[1] != "true" && fields[1] != "false" {
+		return prev
+	}
+	code, err := strconv.ParseUint(fields[2], 10, 8)
+	if err != nil {
+		return prev
+	}
+	r.Exit = &workerExit{Code: int(code), KilledForMemory: fields[1] == "true"}
+	if r.Exit.KilledForMemory {
+		return errors.Join(prev, errWorkerMemory)
+	}
+	return prev
 }
 
 type report struct {
-	Schema        string               `json:"schema"`
-	FilesIngested int                  `json:"files_ingested"`
-	Refreshed     int                  `json:"vectors_refreshed"`
-	Finished      time.Time            `json:"finished_utc"`
-	Started       time.Time            `json:"started_utc"`
-	Input         string               `json:"input_sha256"`
-	Source        string               `json:"runner_sha256"`
-	Image         string               `json:"image_id"`
-	Engine        string               `json:"engine_version"`
-	Hardware      host                 `json:"host"`
-	Limits        string               `json:"container_limits"`
-	Client        string               `json:"client"`
-	Config        config               `json:"config"`
-	Shape         shape                `json:"shape"`
-	Dimensions    int                  `json:"dimensions"`
-	Build         map[string]phase     `json:"build"`
-	Cold          map[string]timing    `json:"cold"`
-	Warm          map[string]timing    `json:"warm"`
-	Recovery      map[string]float64   `json:"start_to_discovery_ms"`
-	Usage         map[string]footprint `json:"post_query_resources"`
-	Federation    string               `json:"federation"`
-	Vector        map[string]fidelity  `json:"reference_vector"`
-	Before        map[string]bool      `json:"pre_restart_hits"`
-	Misses        bool                 `json:"recall_loss"`
-	Stage         string               `json:"stage"`
-	Result        string               `json:"result"`
+	Exit          *workerExit           `json:"worker_exit,omitempty"`
+	Counts        map[string]countCheck `json:"count_checks"`
+	Coverage      map[string]coverage   `json:"index_checks"`
+	RefreshCost   refreshBreakdown      `json:"refresh_cost"`
+	Refresh       *refreshProgress      `json:"interrupted_batch,omitempty"`
+	Failure       string                `json:"failure,omitempty"`
+	Schema        string                `json:"schema"`
+	FilesIngested int                   `json:"files_ingested"`
+	Refreshed     int                   `json:"vectors_refreshed"`
+	Finished      time.Time             `json:"finished_utc"`
+	Started       time.Time             `json:"started_utc"`
+	Input         string                `json:"input_sha256"`
+	Source        string                `json:"runner_sha256"`
+	Image         string                `json:"image_id"`
+	Engine        string                `json:"engine_version"`
+	Hardware      host                  `json:"host"`
+	Limits        string                `json:"container_limits"`
+	Client        string                `json:"client"`
+	Config        config                `json:"config"`
+	Shape         shape                 `json:"shape"`
+	Dimensions    int                   `json:"dimensions"`
+	Build         map[string]phase      `json:"build"`
+	Cold          map[string]timing     `json:"cold"`
+	Warm          map[string]timing     `json:"warm"`
+	Recovery      map[string]float64    `json:"start_to_discovery_ms"`
+	Usage         map[string]footprint  `json:"post_query_resources"`
+	Federation    string                `json:"federation"`
+	Vector        map[string]fidelity   `json:"reference_vector"`
+	Before        map[string]bool       `json:"pre_restart_hits"`
+	Misses        bool                  `json:"recall_loss"`
+	Stage         string                `json:"stage"`
+	Result        string                `json:"result"`
 }
 
 func clientVersion() string {
@@ -155,6 +198,7 @@ func (r *report) run(ctx context.Context) (failure error) {
 	if err != nil {
 		return err
 	}
+	r.Coverage = make(map[string]coverage)
 	r.Build = make(map[string]phase)
 	r.Vector = make(map[string]fidelity)
 	r.Before = make(map[string]bool)
@@ -168,6 +212,15 @@ func (r *report) run(ctx context.Context) (failure error) {
 		return err
 	}
 	defer func() {
+		if failure != nil {
+			// Capture the worker outcome before cleanup, even on parent timeout.
+			inspect, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			state, err := docker(inspect, nil, "inspect", "-f", "{{.State.Running}} {{.State.OOMKilled}} {{.State.ExitCode}}", s.id)
+			cancel()
+			if err == nil {
+				failure = r.withExit(failure, state)
+			}
+		}
 		if err := s.close(); err != nil {
 			if failure == nil {
 				r.step("cleanup")
@@ -217,9 +270,34 @@ func (r *report) run(ctx context.Context) (failure error) {
 }
 
 func status(err error) string {
+	if errors.Is(err, errWorkerMemory) {
+		return errWorkerMemory.Error()
+	}
+	if errors.Is(err, errWarmupMiss) {
+		return errWarmupMiss.Error()
+	}
+	if errors.Is(err, errShapeCount) {
+		return errShapeCount.Error()
+	}
+	if errors.Is(err, errMissingCount) {
+		return errMissingCount.Error()
+	}
+	if errors.Is(err, errIndexCoverage) {
+		return errIndexCoverage.Error()
+	}
 	var g *geode.DriverError
 	if errors.As(err, &g) {
-		return "database status " + g.Code
+		if g.Code == "57014" {
+			for _, kind := range []string{"ReadQueryCancelled", "WriteQueryCancelled", "VectorBuildCancelled"} {
+				if strings.HasPrefix(g.Message, kind+":") {
+					return "database status 57014 (" + kind + ")"
+				}
+			}
+		}
+		if len(g.Code) == 5 && strings.IndexFunc(g.Code, func(c rune) bool { return !(c >= '0' && c <= '9' || c >= 'A' && c <= 'Z') }) < 0 {
+			return "database status " + g.Code
+		}
+		return "database error"
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		return "deadline exceeded"
@@ -240,6 +318,8 @@ func execute(ctx context.Context, c config, w io.Writer) error {
 	r.Finished = time.Now().UTC()
 	if err == nil {
 		r.Result = "passed"
+	} else {
+		r.Failure = status(err)
 	}
 	encoder := json.NewEncoder(w)
 	encoder.SetIndent("", "  ")
@@ -254,7 +334,7 @@ func execute(ctx context.Context, c config, w io.Writer) error {
 
 func main() {
 	var c config
-	flag.StringVar(&c.Size, "size", "smoke", "smoke, small or reference")
+	flag.StringVar(&c.Size, "size", "smoke", "smoke, small, medium or reference")
 	flag.Uint64Var(&c.Seed, "seed", defaultSeed, "corpus seed")
 	flag.IntVar(&c.Readers, "readers", 2, "concurrent readers")
 	flag.IntVar(&c.Rounds, "samples", 12, "warm samples per operation")

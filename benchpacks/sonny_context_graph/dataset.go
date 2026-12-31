@@ -33,6 +33,8 @@ func topology(size string) (shape, error) {
 		repos, files = 2, 4
 	case "small":
 		repos, files = 4, 40
+	case "medium":
+		repos, files = 8, 400
 	case "reference":
 		repos, files = 8, 4000
 	default:
